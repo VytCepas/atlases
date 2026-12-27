@@ -1,0 +1,19 @@
+# What gates/key-scan.sh looks for: every built-in rule of gitleaks, with two narrow exceptions.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "a column or field name, not a key: dedup_key = sample_feed.hourly_limit"
+# Only for the catch-all rule, only after a name that ends in key, and only when all the rest is plain words joined by
+# _ . or =, with a digit only in a prefix as short as t0 or ga4. A name ending in password, secret or token is never
+# excused, and neither is a key with a known shape (Google, GitHub, Meta, a private key): that has its own rule.
+targetRules = ["generic-api-key"]
+regexTarget = "match"
+regexes = ['''^\W*[a-z0-9_.]*key(?:\W|\bSTRING\b|\bkey\b|\bfk\b){1,16}(?:[a-z]+|[a-z]{1,2}[0-9])(?:[_.=](?:[a-z]+|[a-z]{1,2}[0-9]))+\W*$''']
+
+[[allowlists]]
+description = "the name a study page saves its quiz answers under in the browser: some-name20261-v2"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^docs/.+\.html$''']
+regexes = ['''^[a-z]+-[a-z]+[0-9]{0,5}-v[0-9]$''']
