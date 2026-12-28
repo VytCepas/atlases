@@ -1,0 +1,32 @@
+name: key scan
+# No password, key or token reaches main unseen. Rules: .gitleaks.toml. The script tests itself first, so a scan that
+# finds nothing at all is red.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A push to main is its own group: in a shared one GitHub drops a waiting run, and that push would stay unscanned.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  key-scan:
+    runs-on: ${{ github.event.repository.private && vars.CI_RUNS_ON || 'ubuntu-24.04' }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0  # the scan compares with what main had before
+          persist-credentials: false
+
+      - name: No password, key or token in the new commits
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+        run: |
+          sh gates/key-scan.sh --self-test
+          sh gates/key-scan.sh "$BASE"

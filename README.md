@@ -11,7 +11,8 @@ Work material (MBD, clients, internal systems) never goes here; it belongs in th
 1. Add a row to `pages.tsv`: slug, group, title, one-line blurb, and the source path under `~/Deliverables`.
 2. Run `sh bin/sync.sh`. It copies only the listed files into `docs/<slug>/index.html`, runs the guard on the
    copies, and rebuilds the main page. A guard hit stops the sync and nothing reaches `docs/`.
-3. Commit (the pre-commit hook runs the guard tests and the guard on every staged page) and push. GitHub Pages serves `docs/` from `main`.
+3. Commit (the pre-commit hook runs the guard tests and the guard on every staged page, and looks for passwords
+   and keys in every staged file with `gates/key-scan.sh`; GitHub repeats that scan) and push. GitHub Pages serves `docs/` from `main`.
 
 ## The guard
 

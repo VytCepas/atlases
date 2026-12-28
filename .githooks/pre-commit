@@ -1,8 +1,9 @@
 #!/bin/sh
-# pre-commit — the public site never takes a page the guard refuses.
+# pre-commit — the public site never takes a page the guard refuses, nor a password or key in any file.
 # Enable once per clone: git config core.hooksPath .githooks
 set -eu
 ROOT=$(git rev-parse --show-toplevel)
+sh "$ROOT/gates/key-scan.sh" --staged >&2
 sh "$ROOT/tests/guard-test.sh" > /dev/null || { echo "pre-commit: guard tests failed; run sh tests/guard-test.sh" >&2; exit 1; }
 files=$(git diff --cached --name-only --diff-filter=ACM -- 'docs/*.html' 'docs/**/*.html')
 [ -z "$files" ] && exit 0
